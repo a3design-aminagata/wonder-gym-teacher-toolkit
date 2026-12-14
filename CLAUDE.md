@@ -2,20 +2,14 @@
 
 ## ブランチ運用（PC・iPhone のどのセッションも共通）
 
-2026-09-25 ユーザー指定。**main に直接コミットしない。毎回ブランチで作業し、確認が通ったらユーザーに聞かずに自分で main へ入れて push する。** 公開リポジトリなので、ブランチへの push でも Safety Check（秘密情報の混入チェック）が走る。これは意図どおり。
+2026-09-25 本人指定。main に直接コミットせず、承認済みの通常修正は確認後に自分で反映する。「見てから決める」変更はスクリーンショット等で確認を受けてから push する。
 
-1. 開始時に `git fetch origin` で最新の main を取る
-2. 作業ブランチを切る: `git switch -c <内容が分かる名前> origin/main`
-   - クラウドセッション（iPhone / claude.ai/code）で最初から付いている `claude/...` ブランチ、PC でアプリが作った worktree のブランチは、そのまま使ってよい
-   - **PC の本体フォルダ（`~/WL/wonder-gym-teacher-toolkit`）は main のまま置いておき、そこでブランチを切り替えない**（他のセッションが同じフォルダを使っているため）。PC で本体フォルダから始まったセッションは `git worktree add .claude/worktrees/<名前> -b <名前> origin/main` で worktree を作ってそこで作業する
-3. 修正して「merge 前の確認」を通す: `npm run safety:check` が通ること
-4. 最新の main を取り込む: `git fetch origin && git merge origin/main`
-5. conflict は自分で解消する（両方の意図を残す。どちらを取るか判断できない時だけユーザーに聞く）。解消したら 3 の確認をもう一度
-6. main へ入れる: `git push origin HEAD:main`（4 で取り込み済みなので fast-forward で入る）。**拒否されたら（他のセッションが先に入れた）4 からやり直す**
-7. PC では本体フォルダの main も進めておく: `git -C ~/WL/wonder-gym-teacher-toolkit merge --ff-only origin/main`（本体フォルダに未コミットの変更がある時は触らない。次のセッション開始時に同期フックが追いつかせる）
-8. **force push 禁止。** 入れ終わったらブランチを消す（ローカル・リモート・worktree。クラウドからはリモートを消せないのでローカルだけ）
-- **例外: ユーザーが「見てから決めたい」「どっちか選びたい」と言った変更**は 6 の前で止め、スクリーンショット等を見せて OK をもらってから入れる
-- GitHub の PR は作らない（Actions の分数を使い、手間が増えるだけ）
+1. `git fetch origin`。最新の `origin/main` を起点にし、PC は本体（`~/WL/wonder-gym-teacher-toolkit`）を main に置いたまま worktree で作業する。既存の worktree や Cloud の支給 `claude/...` を使ってよい。
+2. `npm run safety:check` を通す。 `git fetch origin && git merge origin/main` で本番反映前に最新 main を取り込み、競合は双方の意図を残して解消する。判断が必要な時は本人に確認し、取り込み後は再検証する。
+3. `git push origin HEAD:main`。先行 push で拒否されたら最新 main の取り込みと再検証からやり直す。force push・PR は禁止。
+4. PCの本体に未コミットの変更がなければ `git -C ~/WL/wonder-gym-teacher-toolkit merge --ff-only origin/main`。未コミットの変更がある時は触れず、次回の同期フックに任せる。 反映後に作業ブランチと worktree を片付ける。マージ済みのリモートブランチはPCで整理する（Cloudではローカルのみ）。
+
+公開リポジトリのため、作業ブランチへの push でも Safety Check（秘密情報の混入チェック）が走る。
 
 ## a3共通：Cloudでの通常修正と反映範囲
 
